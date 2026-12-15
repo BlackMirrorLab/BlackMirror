@@ -7,7 +7,7 @@ const secret = 'test-secret-with-more-than-32-bytes';
 
 test('password hashes verify only the matching password', async () => {
     const encoded = await hashPassword('correct horse battery staple');
-    assert.match(encoded, /^pbkdf2-sha256\$600000\$/);
+    assert.match(encoded, /^pbkdf2-sha256\$100000\$/);
     assert.equal(await verifyPassword('correct horse battery staple', encoded), true);
     assert.equal(await verifyPassword('wrong password', encoded), false);
 });

@@ -87,7 +87,7 @@ test('database setup hashes old passwords and migrates content to a composite ke
     const db = new LegacySchemaDatabase();
     await initializeDatabase(db);
 
-    assert.match(db.users[0].password_hash, /^pbkdf2-sha256\$600000\$/);
+    assert.match(db.users[0].password_hash, /^pbkdf2-sha256\$100000\$/);
     assert.equal(db.users[0].password, '');
     assert.deepEqual(db.contentRows.map((row) => row.slug), ['same-slug', 'movie-one', 'series-one']);
     assert.equal(db.contentColumns.find((column) => column.name === 'content_type').pk, 2);

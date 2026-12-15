@@ -1,5 +1,5 @@
 const encoder = new TextEncoder();
-const ITERATIONS = 600_000;
+const ITERATIONS = 100_000;
 const KEY_LENGTH = 256;
 
 const encodeBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
