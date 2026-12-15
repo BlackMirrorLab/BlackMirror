@@ -207,9 +207,36 @@ npm run dev
 
 ---
 
+## 🌍 Production Deployment
+
+Each component runs on the platform that fits it:
+
+| Component | Platform | Notes |
+|---|---|---|
+| React frontend | **Vercel** | Set `VITE_API_URL` to the Worker URL |
+| Hono API | **Cloudflare Workers** | Free tier is enough to start |
+| FastAPI scrapers | **Render / Railway / Fly.io / VPS** | Require a persistent process |
+| Database | **Turso** | Free tier; shared by all components |
+
+### API on Cloudflare Workers
+
+```bash
+cd server
+npx wrangler login
+npx wrangler secret put TURSO_DATABASE_URL
+npx wrangler secret put TURSO_AUTH_TOKEN
+npx wrangler secret put AUTH_SECRET
+npx wrangler secret put ALLOWED_ORIGINS   # e.g. https://your-app.vercel.app
+npx wrangler deploy
+```
+
+The scrapers **do not** work on Workers or Vercel Functions: they are long-running processes with 30-60 minute refresh loops, and serverless platforms kill processes after seconds. Deploy each `api.py` as a separate web service on a host that keeps the process alive (Railway with no sleep is the most direct option; Render's free tier sleeps after inactivity, which would interrupt the cycles).
+
+---
+
 ## 🔒 Security & Best Practices
 
 - **Zero-Trust Environment Variables**: All `.env` and `.dev.vars` files are globally ignored by Git. 
-- **Edge Deployment**: The backend is completely serverless, scaling automatically via Cloudflare's global Edge network.
+- **Edge Deployment**: The app's backend is serverless on Cloudflare Workers; the scrapers require a host with a persistent process.
 - **Custom Domain Errors**: The backend avoids generic exceptions, utilizing strictly typed error classes (`NotFoundError`, `ValidationError`, `ConflictError`).
-- **Resilient Scraping**: The Python scraper runs on a continuous background loop with localized try-catch blocks and `asyncio` concurrency, preventing memory leaks and application crashes.
+- **Resilient Scraping**: The scrapers run background loops with logged errors and limited concurrency, and never contact player hosts.

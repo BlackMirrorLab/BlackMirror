@@ -209,9 +209,36 @@ npm run dev
 
 ---
 
+## 🌍 Despliegue en Producción
+
+Cada componente vive en la plataforma que le corresponde:
+
+| Componente | Plataforma | Notas |
+|---|---|---|
+| Frontend React | **Vercel** | Configura `VITE_API_URL` con la URL del Worker |
+| API Hono | **Cloudflare Workers** | Plan gratuito suficiente para empezar |
+| Scrapers FastAPI | **Render / Railway / Fly.io / VPS** | Requieren proceso persistente |
+| Base de datos | **Turso** | Tier gratuito; compartida por todos los componentes |
+
+### API en Cloudflare Workers
+
+```bash
+cd server
+npx wrangler login
+npx wrangler secret put TURSO_DATABASE_URL
+npx wrangler secret put TURSO_AUTH_TOKEN
+npx wrangler secret put AUTH_SECRET
+npx wrangler secret put ALLOWED_ORIGINS   # ej: https://tu-app.vercel.app
+npx wrangler deploy
+```
+
+Los scrapers **no** funcionan en Workers ni en Vercel Functions: son procesos de larga duración con bucles de actualización cada 30-60 minutos, y las plataformas serverless terminan procesos en segundos. Despliega cada `api.py` como un servicio web independiente en un host que mantenga el proceso vivo (Railway sin dormir es la opción más directa; el plan gratuito de Render duerme tras inactividad e interrumpiría los ciclos).
+
+---
+
 ## 🔒 Seguridad y Mejores Prácticas
 
 - **Entorno Zero-Trust**: Todos los archivos `.env` y `.dev.vars` son ignorados globalmente por Git. 
-- **Despliegue en el Edge**: El backend es 100% serverless, escalando automáticamente a través de la red global Edge de Cloudflare.
+- **Despliegue en el Edge**: El backend de la app es serverless en Cloudflare Workers; los scrapers requieren un host con proceso persistente.
 - **Errores de Dominio Personalizados**: El backend evita las excepciones genéricas utilizando estrictas clases de error tipadas (`NotFoundError`, `ValidationError`, `ConflictError`).
-- **Scraping Resiliente**: El scraper en Python corre en un bucle continuo en segundo plano, con bloques `try-catch` localizados y concurrencia mediante `asyncio`, previniendo fugas de memoria y bloqueos de la aplicación.
+- **Scraping Resiliente**: Los scrapers corren bucles en segundo plano con errores registrados y concurrencia limitada, sin contactar hosts de reproductores.
