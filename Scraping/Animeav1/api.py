@@ -14,7 +14,20 @@ app_state = {"task": None}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging(LOG_FILE, level=logging.INFO)
-    await init_db()
+
+    # init_db puede fallar si el DNS/Red aún no está listo (p. ej. arranque en Render);
+    # se reintenta con espera para no tumbar el servicio en crash-loop.
+    for intento in range(1, 13):
+        try:
+            await init_db()
+            break
+        except Exception as e:
+            logging.getLogger("animeav1.api").warning(
+                "init_db intento %d falló: %r; reintento en 15s", intento, e
+            )
+            await asyncio.sleep(15)
+
+    # Preparamos los argumentos por defecto (full-and-watch)
 
     args = parse_args([])
 

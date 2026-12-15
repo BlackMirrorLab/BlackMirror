@@ -129,29 +129,35 @@ async def update_recent_catalog(pages_to_check=2):
 # ==========================================================
 async def master_scraper_task():
     """Esta es la tarea maestra que decide qué hacer."""
-    
-    # Pausamos unos segundos al inicio para que el servidor levante bien.
-    await asyncio.sleep(3)
-    
-    # Inicializar las tablas si no existen
-    await init_db()
-    
-    # 1. Comprobar cuántos datos tiene Turso
-    cantidad = await count_animes()
-    
-    # 2. Si hay menos de 50 animes, asumimos que falta el scraping inicial
-    if cantidad < 50:
-        await run_full_scrape()
+
+    # Reintenta init_db hasta lograrlo (tolera DNS/Red no lista al arrancar en Render).
+    for intento in range(1, 13):
+        try:
+            await init_db()
+            break
+        except Exception as e:
+            print(f"[STARTUP] init_db intento {intento} falló: {e!r}; reintento en 15s")
+            await asyncio.sleep(15)
     else:
-        print(f"\n[INICIO] Base de datos existente detectada ({cantidad} animes). Saltando Fase 1.")
-        
-    # 3. Entrar en bucle infinito de Fase 2 (Mantenimiento)
+        print("[STARTUP] init_db no pudo completarse; el servicio seguirá intentando en cada ciclo.")
+
+    # Bucle infinito: scrape inicial si falta, luego mantenimiento cada 30 minutos.
     while True:
         try:
+            # 1. Comprobar cuántos datos tiene Turso
+            cantidad = await count_animes()
+
+            # 2. Si hay menos de 50 animes, asumimos que falta el scraping inicial
+            if cantidad < 50:
+                await run_full_scrape()
+            else:
+                print(f"\n[INICIO] Base de datos existente detectada ({cantidad} animes). Saltando Fase 1.")
+
+            # 3. Fase 2 (Mantenimiento)
             await update_recent_catalog(pages_to_check=2)
         except Exception as e:
-            print(f"[ERROR EN UPDATER] {e}")
-        
+            print(f"[ERROR EN CICLO] {e}")
+
         # Esperar 30 minutos (1800 segundos) para volver a revisar
         print("[ESPERA] Próxima revisión en 30 minutos...\n")
         await asyncio.sleep(1800)
@@ -161,9 +167,13 @@ async def master_scraper_task():
 # ==========================================================
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Inicializar DB directamente al arrancar para evitar que fallen los requests iniciales
-    await init_db()
-    
+    # init_db falla si el DNS/Red aún no está listo (p. ej. arranque en Render);
+    # master_scraper_task reintenta init_db en su bucle, así que no abortamos el arranque.
+    try:
+        await init_db()
+    except Exception as e:
+        print(f"[STARTUP] init_db falló (se reintentará en el bucle): {e!r}")
+
     # Al encender la API, disparamos la Tarea Maestra en segundo plano
     task = asyncio.create_task(master_scraper_task())
     yield

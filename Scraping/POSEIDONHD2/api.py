@@ -105,7 +105,16 @@ async def lifespan(app: FastAPI):
     connection = libsql_client.create_client(database_url, auth_token=auth_token)
 
     async with connection as database:
-        await ensure_poseidon_schema(database)
+        # ensure_poseidon_schema puede fallar si el DNS/Red aún no está listo (Render);
+        # se reintenta con espera para no tumbar el servicio en crash-loop.
+        for attempt in range(1, 13):
+            try:
+                await ensure_poseidon_schema(database)
+                break
+            except Exception as error:
+                logger.warning('ensure_poseidon_schema intento %d falló: %r; reintento en 15s', attempt, error)
+                await asyncio.sleep(15)
+
         event_loop = asyncio.get_running_loop()
         sink = TursoContentRepository(database, event_loop)
         app.state.turso_repository = sink
