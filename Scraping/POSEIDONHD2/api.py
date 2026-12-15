@@ -94,8 +94,8 @@ async def _run_scrape_loop(app: FastAPI, sink: TursoContentRepository,
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    database_url = os.getenv('TURSO_DATABASE_URL')
-    auth_token = os.getenv('TURSO_AUTH_TOKEN')
+    database_url = (os.getenv('TURSO_DATABASE_URL') or '').strip()
+    auth_token = (os.getenv('TURSO_AUTH_TOKEN') or '').strip()
     if not database_url or not auth_token:
         raise RuntimeError('Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in Scraping/POSEIDONHD2/.env.')
 

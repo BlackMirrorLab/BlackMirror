@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 import uvicorn
 
-from database import init_db, count_animes, get_all_animes_basic
+from database import init_db, count_animes, get_all_animes_basic, token_fingerprint
 from animeav1_scraper import run_full_and_watch_async, parse_args, setup_logging, LOG_FILE
 
 app_state = {"task": None, "db_ready": False}
@@ -59,6 +59,7 @@ def home():
         "status": "online",
         "message": "API de AnimeAV1 funcionando con auto-scraping a Turso.",
         "db_ready": app_state["db_ready"],
+        "turso": token_fingerprint(),
     }
 
 

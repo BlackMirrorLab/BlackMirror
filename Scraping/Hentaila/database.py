@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TURSO_URL = os.getenv('TURSO_DATABASE_URL', 'file:hentaila_local.db')
-TURSO_TOKEN = os.getenv('TURSO_AUTH_TOKEN', '')
+TURSO_URL = os.getenv('TURSO_DATABASE_URL', 'file:hentaila_local.db').strip()
+TURSO_TOKEN = os.getenv('TURSO_AUTH_TOKEN', '').strip()
 
 
 def get_client():

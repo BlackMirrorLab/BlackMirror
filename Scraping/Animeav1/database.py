@@ -7,8 +7,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TURSO_URL = os.getenv('TURSO_DATABASE_URL', 'file:animeav1_local.db')
-TURSO_TOKEN = os.getenv('TURSO_AUTH_TOKEN', '')
+TURSO_URL = os.getenv('TURSO_DATABASE_URL', 'file:animeav1_local.db').strip()
+TURSO_TOKEN = os.getenv('TURSO_AUTH_TOKEN', '').strip()
+
+
+def token_fingerprint() -> dict:
+    """Diagnóstico seguro del token en uso: longitud y hash, sin exponer el valor."""
+    import hashlib
+    return {
+        'url': TURSO_URL,
+        'token_length': len(TURSO_TOKEN),
+        'token_sha256_prefix': hashlib.sha256(TURSO_TOKEN.encode()).hexdigest()[:16] if TURSO_TOKEN else None,
+    }
+
 
 
 def get_client():
