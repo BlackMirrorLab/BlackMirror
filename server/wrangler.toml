@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2024-03-20"
 
 [vars]
-ALLOWED_ORIGINS = "http://localhost:5173"
+ALLOWED_ORIGINS = "http://localhost:5173,https://black-mirror-nine.vercel.app"
 
 # Set TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and AUTH_SECRET with
 # `wrangler secret put` for production. Use .dev.vars locally.
