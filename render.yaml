@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: blackmirror-scraper-animeav1
+    runtime: python
+    plan: free
+    rootDir: Scraping/Animeav1
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+
+  - type: web
+    name: blackmirror-scraper-hentaila
+    runtime: python
+    plan: free
+    rootDir: Scraping/Hentaila
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+
+  - type: web
+    name: blackmirror-scraper-poseidon
+    runtime: python
+    plan: free
+    rootDir: Scraping/POSEIDONHD2
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: POSEIDON_SAVE_JSON
+        value: "false"
+      - key: POSEIDON_SCRAPE_INTERVAL_SECONDS
+        value: "3600"
