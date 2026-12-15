@@ -182,7 +182,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Hentaila API Auto-Actualizable", lifespan=lifespan)
 
-@app.get("/")
+@app.get("/", methods=["GET", "HEAD"])
 def home():
     return {"status": "online", "message": "API de Hentaila funcionando con Auto-Scraping hacia Turso."}
 
