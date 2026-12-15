@@ -143,7 +143,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title='Poseidon2HD Scraper API', lifespan=lifespan)
 
 
-@app.get('/', methods=['GET', 'HEAD'])
+@app.api_route('/', methods=['GET', 'HEAD'])
 async def health():
     return {'status': 'online', 'service': 'Poseidon2HD', **app.state.scrape_status}
 

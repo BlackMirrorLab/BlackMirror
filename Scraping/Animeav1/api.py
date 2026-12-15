@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="AnimeAV1 API Scraper", lifespan=lifespan)
 
 
-@app.get("/", methods=["GET", "HEAD"])
+@app.api_route("/", methods=["GET", "HEAD"])
 def home():
     return {"status": "online", "message": "API de AnimeAV1 funcionando con auto-scraping a Turso."}
 
