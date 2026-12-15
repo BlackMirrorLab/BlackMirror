@@ -1,0 +1,7 @@
+beautifulsoup4>=4.12,<5
+lxml>=5,<7
+requests>=2.31,<3
+libsql-client
+python-dotenv>=1,<2
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
