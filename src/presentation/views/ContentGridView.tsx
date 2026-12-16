@@ -109,33 +109,15 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
                     </p>
                 </div>
             ) : (
-                <div className="relative">
-                    {/* Opacity-only dim: applying a blur filter here would force the
-                        browser to re-rasterize the whole (possibly very tall) grid
-                        on the first keystroke of every search. */}
-                    <div
-                        aria-busy={isSearching}
-                        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-opacity duration-300 ${
-                            isSearching ? 'opacity-40' : 'opacity-100'
-                        }`}
-                    >
-                        {items.map((item) => (
-                            <ContentCard
-                                key={item.slug}
-                                item={item}
-                                contentType={contentType}
-                                onSelect={handleContentSelect}
-                            />
-                        ))}
-                    </div>
-                    {isSearching && (
-                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/75 px-4 py-2 text-sm text-white shadow-xl backdrop-blur">
-                                <Loader2 className="h-4 w-4 animate-spin text-tv-focus" />
-                                Buscando…
-                            </div>
-                        </div>
-                    )}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                    {items.map((item) => (
+                        <ContentCard
+                            key={item.slug}
+                            item={item}
+                            contentType={contentType}
+                            onSelect={handleContentSelect}
+                        />
+                    ))}
                 </div>
             )}
 
