@@ -161,9 +161,9 @@ Hay múltiples scrapers independientes disponibles en el directorio `Scraping/`.
 cd Scraping/Hentaila # O cd Scraping/Animeav1
 pip install -r requirements.txt
 ```
-Creá un archivo `.env` dentro del directorio específico del scraper:
+Creá un archivo `.env` dentro del directorio específico del scraper. Para Python usa `https://` (si Render aún tiene `libsql://`, el código lo convierte automáticamente):
 ```env
-TURSO_DATABASE_URL=libsql://tu-url-db.turso.io
+TURSO_DATABASE_URL=https://tu-url-db.turso.io
 TURSO_AUTH_TOKEN=tu-token
 ```
 ```bash
@@ -172,9 +172,9 @@ python api.py
 ```
 
 ### 3. API scraper Poseidon2HD
-Ejecutá `npm run db:setup` desde `server/` antes del primer arranque. Crea `Scraping/POSEIDONHD2/.env`:
+Ejecutá `npm run db:setup` desde `server/` antes del primer arranque. Crea `Scraping/POSEIDONHD2/.env`. Para Python usa `https://` (el servicio también convierte `libsql://` automáticamente):
 ```env
-TURSO_DATABASE_URL=libsql://tu-url-db.turso.io
+TURSO_DATABASE_URL=https://tu-url-db.turso.io
 TURSO_AUTH_TOKEN=tu-token
 POSEIDON_SAVE_JSON=false
 POSEIDON_SCRAPE_INTERVAL_SECONDS=3600

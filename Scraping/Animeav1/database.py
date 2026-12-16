@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 TURSO_URL = os.getenv('TURSO_DATABASE_URL', 'file:animeav1_local.db').strip()
+if TURSO_URL.startswith('libsql://'):
+    TURSO_URL = 'https://' + TURSO_URL[len('libsql://'):]
 TURSO_TOKEN = os.getenv('TURSO_AUTH_TOKEN', '').strip()
 
 
