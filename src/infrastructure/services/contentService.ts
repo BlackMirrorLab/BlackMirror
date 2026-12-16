@@ -9,6 +9,18 @@ const authHeaders = (): HeadersInit => {
     return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+/**
+ * Accepts both the paginated API shape ({ items, total, matching }) and a
+ * plain array, so the frontend keeps working while the Cloudflare Worker
+ * and this app deploy at different times.
+ */
+const toContentPage = (payload: unknown): ContentPage => {
+    if (Array.isArray(payload)) {
+        return { items: payload, total: payload.length, matching: payload.length };
+    }
+    return payload as ContentPage;
+};
+
 export const contentService = {
     async fetchContentList(type: ContentType, page: number, search = ''): Promise<ContentPage> {
         const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
@@ -20,7 +32,7 @@ export const contentService = {
             const data = await response.json().catch(() => ({}));
             throw new Error(data.error || `Failed to fetch ${type} content`);
         }
-        return await response.json();
+        return toContentPage(await response.json());
     },
 
     async fetchContentDetail(type: ContentType, slug: string): Promise<ContentDetail> {
