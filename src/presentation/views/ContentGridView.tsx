@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { preload } from 'swr';
 import { ContentItem, ContentType } from '../../core/domain/models';
 import { useContent } from '../../core/useCases/useContent';
@@ -46,6 +46,11 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
         observer.observe(sentinel);
         return () => observer.disconnect();
     }, [hasMore, isSearching, isLoadingMore, loadMore]);
+
+    const handleContentSelect = useCallback(
+        (slug: string) => onContentSelect?.(slug),
+        [onContentSelect]
+    );
 
     const normalizedSearch = searchQuery.trim();
     const countText = isSearching
@@ -105,10 +110,13 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
                 </div>
             ) : (
                 <div className="relative">
+                    {/* Opacity-only dim: applying a blur filter here would force the
+                        browser to re-rasterize the whole (possibly very tall) grid
+                        on the first keystroke of every search. */}
                     <div
                         aria-busy={isSearching}
-                        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-[opacity,filter] duration-300 ${
-                            isSearching ? 'opacity-40 blur-[1px]' : 'opacity-100 blur-0'
+                        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-opacity duration-300 ${
+                            isSearching ? 'opacity-40' : 'opacity-100'
                         }`}
                     >
                         {items.map((item) => (
@@ -116,7 +124,7 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
                                 key={item.slug}
                                 item={item}
                                 contentType={contentType}
-                                onClick={() => onContentSelect?.(item.slug)}
+                                onSelect={handleContentSelect}
                             />
                         ))}
                     </div>
@@ -184,21 +192,22 @@ const useInViewOnce = () => {
     return { ref, inView };
 };
 
-const ContentCard: React.FC<{
+interface ContentCardProps {
     item: ContentItem;
     contentType: ContentType;
-    onClick?: () => void;
-}> = ({ item, contentType, onClick }) => {
+    onSelect: (slug: string) => void;
+}
+
+// Memoized: without it every keystroke in the search box re-rendered every
+// loaded card, which grew with the scroll depth of the catalog.
+const ContentCard: React.FC<ContentCardProps> = React.memo(({ item, contentType, onSelect }) => {
     const { ref, inView } = useInViewOnce();
-    const handlePrefetch = () => {
-        preload([contentType, item.slug], () => contentService.fetchContentDetail(contentType, item.slug));
-    };
 
     return (
         <button
             ref={ref}
-            onClick={onClick}
-            onMouseEnter={handlePrefetch}
+            onClick={() => onSelect(item.slug)}
+            onMouseEnter={() => preload([contentType, item.slug], () => contentService.fetchContentDetail(contentType, item.slug))}
             className={`group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5 text-left transition-all duration-300 hover:z-20 hover:scale-[1.03] hover:border-tv-focus/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] ${
                 inView ? 'animate-fade-in' : 'opacity-0'
             }`}
@@ -235,4 +244,4 @@ const ContentCard: React.FC<{
             </div>
         </button>
     );
-};
+});
