@@ -15,13 +15,23 @@ export class ContentUseCases {
             throw new ValidationError('Invalid content type');
         }
 
-        const items = await this.contentRepository.findByType(contentType, limit, offset, search);
-        return items.map(item => ({
-            slug: item.slug,
-            titulo: item.title,
-            portada: item.poster,
-            capitulos_total: item.totalEpisodes
-        }));
+        const [items, total] = await Promise.all([
+            this.contentRepository.findByType(contentType, limit, offset, search),
+            this.contentRepository.countByType(contentType),
+        ]);
+        const matching = search
+            ? await this.contentRepository.countByType(contentType, search)
+            : total;
+        return {
+            items: items.map(item => ({
+                slug: item.slug,
+                titulo: item.title,
+                portada: item.poster,
+                capitulos_total: item.totalEpisodes
+            })),
+            total,
+            matching,
+        };
     }
 
     async getContentDetail(slug, contentType) {

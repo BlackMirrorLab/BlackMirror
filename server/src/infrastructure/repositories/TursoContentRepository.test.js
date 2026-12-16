@@ -12,6 +12,21 @@ class CaptureDatabase {
     }
 }
 
+test('catalog count maps application types and supports server-side search', async () => {
+    const db = new CaptureDatabase();
+    const repository = new TursoContentRepository(db);
+    db.result = { rows: [[123]] };
+
+    assert.equal(await repository.countByType('movie'), 123);
+    assert.equal(db.calls[0].args[0], 'Pelicula');
+    assert.equal(db.calls[0].args[1], 0);
+
+    db.result = { rows: [[7]] };
+    assert.equal(await repository.countByType('adult_anime', 'dragon'), 7);
+    assert.deepEqual(db.calls[1].args, ['adult_anime', 1, 'dragon']);
+    assert.match(db.calls[1].sql, /instr\(lower\(title\), lower\(\?\)\)/);
+});
+
 test('application movie and series types query the Poseidon Turso labels', async () => {
     const db = new CaptureDatabase();
     const repository = new TursoContentRepository(db);

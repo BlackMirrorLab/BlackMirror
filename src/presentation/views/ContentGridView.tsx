@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { preload } from 'swr';
 import { ContentItem, ContentType } from '../../core/domain/models';
 import { useContent } from '../../core/useCases/useContent';
@@ -20,119 +20,182 @@ const CONTENT_LABELS: Record<ContentType, string> = {
 
 export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, title, onContentSelect }) => {
     const [searchQuery, setSearchQuery] = useState('');
-    const { items, error, isLoading, isLoadingMore, hasMore, loadMore } = useContent(contentType, searchQuery);
+    const sentinelRef = useRef<HTMLDivElement>(null);
+    const {
+        items,
+        total,
+        matching,
+        error,
+        isLoading,
+        isLoadingMore,
+        isSearching,
+        hasMore,
+        loadMore,
+    } = useContent(contentType, searchQuery);
 
-    if (error) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <p className="text-red-400 text-sm">Error: {error}</p>
-            </div>
-        );
-    }
+    useEffect(() => {
+        const sentinel = sentinelRef.current;
+        if (!sentinel || !hasMore || isSearching || isLoadingMore) return;
 
-    if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 text-tv-focus animate-spin" />
-            </div>
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) loadMore();
+            },
+            { rootMargin: '500px 0px' }
         );
-    }
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [hasMore, isSearching, isLoadingMore, loadMore]);
+
+    const normalizedSearch = searchQuery.trim();
+    const countText = isSearching
+        ? `Buscando en ${total.toLocaleString()} títulos…`
+        : normalizedSearch
+            ? `${matching.toLocaleString()} resultados de ${total.toLocaleString()} títulos`
+            : `${total.toLocaleString()} títulos`;
 
     return (
         <div className="space-y-6 pb-20">
-            {/* Header */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">{title}</h1>
-                    <p className="text-sm text-gray-400 mt-1">{items.length} titles loaded{hasMore ? ' · more available' : ''}</p>
+                    <p className="text-sm text-gray-400 mt-1" aria-live="polite">
+                        {isLoading ? 'Cargando catálogo…' : countText}
+                        {!isSearching && items.length > 0 && items.length < matching
+                            ? ` · ${items.length.toLocaleString()} visibles`
+                            : ''}
+                    </p>
                 </div>
-                {/* Search */}
                 <div className="relative w-full sm:w-72">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                     <input
-                        type="text"
-                        placeholder={`Search ${CONTENT_LABELS[contentType]}...`}
+                        type="search"
+                        placeholder={`Buscar ${CONTENT_LABELS[contentType]}…`}
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-tv-focus/50 focus:ring-1 focus:ring-tv-focus/30 transition-all"
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        aria-label={`Buscar ${CONTENT_LABELS[contentType]}`}
+                        className="w-full pl-10 pr-10 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-tv-focus/50 focus:ring-1 focus:ring-tv-focus/30 transition-all"
                     />
+                    {isSearching && (
+                        <Loader2
+                            aria-label="Buscando"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-tv-focus"
+                        />
+                    )}
                 </div>
             </div>
 
-            {/* Grid */}
-            {items.length === 0 ? (
+            {error && (
+                <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">
+                    Error al cargar el catálogo: {error}
+                </div>
+            )}
+
+            {items.length === 0 && (isLoading || isSearching) ? (
+                <div className="flex h-48 flex-col items-center justify-center gap-3 rounded-2xl border border-white/5 bg-black/40 text-gray-400">
+                    <Loader2 className="h-7 w-7 animate-spin text-tv-focus" />
+                    <span className="text-sm">Buscando en el catálogo…</span>
+                </div>
+            ) : items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-48 text-gray-500">
-                    <p className="text-lg font-medium">No content found</p>
+                    <p className="text-lg font-medium">No se encontró contenido</p>
                     <p className="text-sm mt-1">
-                        {searchQuery.trim() ? 'Try a different search term.' : 'This category is empty. Run the scraper to populate it.'}
+                        {normalizedSearch ? 'Prueba con otro nombre.' : 'Esta categoría aún no tiene contenido.'}
                     </p>
                 </div>
             ) : (
-                <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-                        {items.map((item) => (
-                            <ContentCard key={item.slug} item={item} contentType={contentType} onClick={() => onContentSelect?.(item.slug)} />
+                <div className="relative">
+                    <div
+                        aria-busy={isSearching}
+                        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-[opacity,filter] duration-300 ${
+                            isSearching ? 'opacity-40 blur-[1px]' : 'opacity-100 blur-0'
+                        }`}
+                    >
+                        {items.map((item, index) => (
+                            <ContentCard
+                                key={item.slug}
+                                item={item}
+                                contentType={contentType}
+                                index={index}
+                                onClick={() => onContentSelect?.(item.slug)}
+                            />
                         ))}
                     </div>
-                    {hasMore && (
-                        <div className="flex justify-center pt-6">
-                            <button
-                                onClick={loadMore}
-                                disabled={isLoadingMore}
-                                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-50"
-                            >
-                                {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
-                                {isLoadingMore ? 'Loading…' : 'Load more'}
-                            </button>
+                    {isSearching && (
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/75 px-4 py-2 text-sm text-white shadow-xl backdrop-blur">
+                                <Loader2 className="h-4 w-4 animate-spin text-tv-focus" />
+                                Buscando…
+                            </div>
                         </div>
                     )}
-                </>
+                </div>
+            )}
+
+            {items.length > 0 && hasMore && (
+                <div
+                    ref={sentinelRef}
+                    className="flex min-h-20 items-center justify-center"
+                    aria-live="polite"
+                    aria-label="Carga automática de más resultados"
+                >
+                    {isLoadingMore ? (
+                        <div className="flex items-center gap-3 rounded-full border border-white/10 bg-gradient-to-r from-black/80 via-slate-900/80 to-black/80 px-5 py-3 text-sm text-gray-300 shadow-[0_0_35px_rgba(59,130,246,0.12)] animate-pulse">
+                            <Loader2 className="h-4 w-4 animate-spin text-tv-focus" />
+                            Cargando más títulos…
+                        </div>
+                    ) : (
+                        <div className="h-1 w-24 rounded-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                    )}
+                </div>
             )}
         </div>
     );
 };
 
-const ContentCard: React.FC<{ item: ContentItem; contentType: ContentType; onClick?: () => void }> = ({ item, contentType, onClick }) => {
-    // Predictive prefetching on hover
+const ContentCard: React.FC<{
+    item: ContentItem;
+    contentType: ContentType;
+    index: number;
+    onClick?: () => void;
+}> = ({ item, contentType, index, onClick }) => {
     const handlePrefetch = () => {
         preload([contentType, item.slug], () => contentService.fetchContentDetail(contentType, item.slug));
     };
 
     return (
-        <button 
+        <button
             onClick={onClick}
             onMouseEnter={handlePrefetch}
-            className="group relative flex flex-col rounded-2xl overflow-hidden bg-white/5 border border-white/5 hover:border-tv-focus/30 transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] text-left w-full"
+            style={{ animationDelay: `${Math.min((index % 50) * 24, 400)}ms` }}
+            className="group relative flex w-full animate-fade-in flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5 text-left transition-all duration-300 hover:z-20 hover:scale-[1.03] hover:border-tv-focus/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)]"
         >
-            {/* Poster */}
             <div className="relative aspect-[2/3] w-full overflow-hidden">
                 {item.portada ? (
                     <img
                         src={item.portada}
                         alt={item.titulo}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                         loading="lazy"
                     />
                 ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                        <Play className="w-10 h-10 text-gray-600" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
+                        <Play className="h-10 w-10 text-gray-600" />
                     </div>
                 )}
-                {/* Hover Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/90 via-black/20 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-tv-focus/90 flex items-center justify-center shadow-lg">
-                            <Play className="w-4 h-4 text-white fill-white" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-tv-focus/90 shadow-lg">
+                            <Play className="h-4 w-4 fill-white text-white" />
                         </div>
-                        <span className="text-xs text-white font-medium">
+                        <span className="text-xs font-medium text-white">
                             {contentType === 'movie' ? 'Película' : `${item.capitulos_total} eps`}
                         </span>
                     </div>
                 </div>
             </div>
-            {/* Info */}
-            <div className="p-3 space-y-1">
-                <h3 className="text-sm font-semibold text-white truncate group-hover:text-tv-focus transition-colors">{item.titulo}</h3>
+            <div className="space-y-1 p-3">
+                <h3 className="truncate text-sm font-semibold text-white transition-colors group-hover:text-tv-focus">{item.titulo}</h3>
                 <p className="text-xs text-gray-500">
                     {contentType === 'movie' ? 'Película' : `${item.capitulos_total} capítulos`}
                 </p>

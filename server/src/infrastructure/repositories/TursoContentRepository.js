@@ -12,6 +12,19 @@ export class TursoContentRepository {
         this.db = dbClient;
     }
 
+    async countByType(contentType, search = '') {
+        const hasSearch = search.length > 0;
+        const result = await this.db.execute({
+            sql: `SELECT COUNT(*) as total
+                  FROM content
+                  WHERE content_type = ?
+                    AND (? = 0 OR instr(lower(title), lower(?)) > 0)`,
+            args: [toDatabaseContentType(contentType), hasSearch ? 1 : 0, search]
+        });
+        const row = result.rows[0];
+        return Number(row?.total ?? row?.[0] ?? 0);
+    }
+
     async findByType(contentType, limit = 50, offset = 0, search = '') {
         const hasSearch = search.length > 0;
         const result = await this.db.execute({

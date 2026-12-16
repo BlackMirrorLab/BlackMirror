@@ -1,4 +1,4 @@
-import { ContentItem, ContentType, ContentDetail } from '../../core/domain/models';
+import { ContentPage, ContentType, ContentDetail } from '../../core/domain/models';
 import { getAuthToken } from './authService';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
@@ -10,7 +10,7 @@ const authHeaders = (): HeadersInit => {
 };
 
 export const contentService = {
-    async fetchContentList(type: ContentType, page: number, search = ''): Promise<ContentItem[]> {
+    async fetchContentList(type: ContentType, page: number, search = ''): Promise<ContentPage> {
         const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
         if (search.trim()) query.set('search', search.trim());
         const response = await fetch(`${API_BASE_URL}/api/content/${type}?${query}`, {

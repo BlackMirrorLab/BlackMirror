@@ -41,6 +41,12 @@ export interface ContentItem {
   capitulos_total: number;
 }
 
+export interface ContentPage {
+  items: ContentItem[];
+  total: number;
+  matching: number;
+}
+
 export interface ContentDetail extends ContentItem {
   url: string;
   backdrop: string;
