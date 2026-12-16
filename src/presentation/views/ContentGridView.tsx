@@ -111,12 +111,11 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
                             isSearching ? 'opacity-40 blur-[1px]' : 'opacity-100 blur-0'
                         }`}
                     >
-                        {items.map((item, index) => (
+                        {items.map((item) => (
                             <ContentCard
                                 key={item.slug}
                                 item={item}
                                 contentType={contentType}
-                                index={index}
                                 onClick={() => onContentSelect?.(item.slug)}
                             />
                         ))}
@@ -153,22 +152,56 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
     );
 };
 
+/**
+ * Marks an element as visible the first time it enters the viewport, so
+ * catalog cards fade in progressively while the user scrolls down instead
+ * of animating all at once on mount.
+ */
+const useInViewOnce = () => {
+    const ref = useRef<HTMLButtonElement | null>(null);
+    const [inView, setInView] = useState(false);
+
+    useEffect(() => {
+        const element = ref.current;
+        if (!element || inView) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            setInView(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setInView(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: '0px 0px -40px 0px' }
+        );
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [inView]);
+
+    return { ref, inView };
+};
+
 const ContentCard: React.FC<{
     item: ContentItem;
     contentType: ContentType;
-    index: number;
     onClick?: () => void;
-}> = ({ item, contentType, index, onClick }) => {
+}> = ({ item, contentType, onClick }) => {
+    const { ref, inView } = useInViewOnce();
     const handlePrefetch = () => {
         preload([contentType, item.slug], () => contentService.fetchContentDetail(contentType, item.slug));
     };
 
     return (
         <button
+            ref={ref}
             onClick={onClick}
             onMouseEnter={handlePrefetch}
-            style={{ animationDelay: `${Math.min((index % 50) * 24, 400)}ms` }}
-            className="group relative flex w-full animate-fade-in flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5 text-left transition-all duration-300 hover:z-20 hover:scale-[1.03] hover:border-tv-focus/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)]"
+            className={`group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5 text-left transition-all duration-300 hover:z-20 hover:scale-[1.03] hover:border-tv-focus/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] ${
+                inView ? 'animate-fade-in' : 'opacity-0'
+            }`}
         >
             <div className="relative aspect-[2/3] w-full overflow-hidden">
                 {item.portada ? (
