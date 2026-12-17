@@ -1,18 +1,29 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef, useCallback } from 'react';
+import { Loader2 } from 'lucide-react';
 import { NavBar } from './presentation/components/NavBar';
 import { TopBar } from './presentation/components/TopBar';
+import { ErrorBoundary } from './presentation/components/ErrorBoundary';
 import { AppView, LogEntry, Module, ChatMessage, AuthSession, UserSettings, NavigationState } from './core/domain/models';
 import { checkConnection, generateStreamResponse } from './infrastructure/services/aiService';
 import { DEFAULT_MODULES } from './data/defaultModules';
 import { getCurrentUser, getStoredSession, logoutUser } from './infrastructure/services/authService';
 
 import { HomeView } from './presentation/views/HomeView';
-import { LiveChatView } from './presentation/views/LiveChatView';
-import { VodView } from './presentation/views/VodView';
-import { SettingsView } from './presentation/views/SettingsView';
-import { AuthView } from './presentation/views/AuthView';
-import { ContentGridView } from './presentation/views/ContentGridView';
-import { ContentDetailView } from './presentation/views/ContentDetailView';
+
+// Code-split secondary views so the initial bundle only ships what the
+// landing view needs; Vite emits one chunk per view.
+const LiveChatView = lazy(() => import('./presentation/views/LiveChatView').then(m => ({ default: m.LiveChatView })));
+const VodView = lazy(() => import('./presentation/views/VodView').then(m => ({ default: m.VodView })));
+const AuthView = lazy(() => import('./presentation/views/AuthView').then(m => ({ default: m.AuthView })));
+const SettingsView = lazy(() => import('./presentation/views/SettingsView').then(m => ({ default: m.SettingsView })));
+const ContentGridView = lazy(() => import('./presentation/views/ContentGridView').then(m => ({ default: m.ContentGridView })));
+const ContentDetailView = lazy(() => import('./presentation/views/ContentDetailView').then(m => ({ default: m.ContentDetailView })));
+
+const ViewFallback = () => (
+    <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-tv-focus" />
+    </div>
+);
 
 const getStoredSettings = (): UserSettings => {
   try {
@@ -165,10 +176,12 @@ export default function App() {
     return (
       <div className="flex flex-col min-h-[100dvh] w-full bg-tv-bg text-tv-text font-sans antialiased selection:bg-tv-focus selection:text-white">
         <div className="ambient-glow"></div>
-        <AuthView onLoginSuccess={(session) => {
-            setUser(session.user);
-            setNav({ view: AppView.HOME });
-        }} />
+        <Suspense fallback={<ViewFallback />}>
+          <AuthView onLoginSuccess={(session) => {
+              setUser(session.user);
+              setNav({ view: AppView.HOME });
+          }} />
+        </Suspense>
       </div>
     );
   }
@@ -183,6 +196,9 @@ export default function App() {
       <main className="flex-1 flex flex-col min-w-0 relative z-10 mb-20 md:mb-0 h-full">
         <TopBar isConnected={isConnected} currentTime={currentTime} hidden={topBarHidden} />
         <div className="flex-1 px-4 md:px-12 pb-24 md:pb-6 overflow-y-auto overflow-x-hidden" onScroll={handleContentScroll}>
+            {/* Keyed by view so a crash in one section never leaks into another */}
+            <ErrorBoundary key={`${nav.view}:${nav.contentType ?? ''}:${nav.slug ?? ''}`}>
+            <Suspense fallback={<ViewFallback />}>
             {nav.view === AppView.HOME && (
                 <HomeView 
                     isConnected={isConnected} 
@@ -300,12 +316,14 @@ export default function App() {
                         </div>
                     </div>
 
-                    <SettingsView 
-                        logs={logs} 
-                        onClearLogs={() => setLogs([])} 
+                    <SettingsView
+                        logs={logs}
+                        onClearLogs={() => setLogs([])}
                     />
                 </div>
             )}
+            </Suspense>
+            </ErrorBoundary>
         </div>
       </main>
     </div>
