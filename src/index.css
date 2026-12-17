@@ -49,6 +49,14 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* Catalog cards: skip layout/paint while far off-screen so deep scrolls stay
+   cheap. 'auto' intrinsic size remembers real dimensions after first render,
+   keeping the scrollbar stable. */
+.catalog-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
 /* Cinematic Gradient Background */
 .ambient-glow {
   position: absolute;

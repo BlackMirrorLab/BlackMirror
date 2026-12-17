@@ -190,7 +190,7 @@ const ContentCard: React.FC<ContentCardProps> = React.memo(({ item, contentType,
             ref={ref}
             onClick={() => onSelect(item.slug)}
             onMouseEnter={() => preload([contentType, item.slug], () => contentService.fetchContentDetail(contentType, item.slug))}
-            className={`group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5 text-left transition-all duration-300 hover:z-20 hover:scale-[1.03] hover:border-tv-focus/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] ${
+            className={`catalog-card group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5 text-left transition-all duration-300 hover:z-20 hover:scale-[1.03] hover:border-tv-focus/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] ${
                 inView ? 'animate-fade-in' : 'opacity-0'
             }`}
         >
