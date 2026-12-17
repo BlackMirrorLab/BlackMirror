@@ -38,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({ isConnected, currentTime, hidden
             {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
         </div>
-        <button aria-label="Notifications" className="p-2 hover:bg-white/10 rounded-full transition-colors text-white relative">
+        <button aria-label="Notificaciones" className="p-2 hover:bg-white/10 rounded-full transition-colors text-white relative">
             <Bell size={20} />
             <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
         </button>

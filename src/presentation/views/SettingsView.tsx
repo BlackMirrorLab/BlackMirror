@@ -10,7 +10,7 @@ interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ logs, onClearLogs }) => (
     <div className="h-full overflow-y-auto p-4 animate-fade-in pr-2">
-        <h2 className="text-3xl font-bold text-white mb-8 tracking-tight">Settings</h2>
+        <h2 className="text-3xl font-bold text-white mb-8 tracking-tight">Ajustes</h2>
         <div className="grid gap-6 max-w-3xl">
             <div className="bg-tv-card p-6 rounded-2xl flex justify-between items-center cursor-pointer hover:bg-white/10 transition-colors border border-white/5 group">
                 <div className="flex items-center space-x-4">
@@ -18,8 +18,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ logs, onClearLogs })
                         <Settings size={20} />
                     </div>
                     <div>
-                    <h4 className="font-bold text-white text-lg">Parental Control</h4>
-                    <p className="text-sm text-gray-500">Restricted Mode enabled</p>
+                    <h4 className="font-bold text-white text-lg">Control parental</h4>
+                    <p className="text-sm text-gray-500">Modo restringido activado</p>
                     </div>
                 </div>
                 <div className="w-12 h-7 bg-white/10 rounded-full relative transition-colors group-hover:bg-green-500/20">
@@ -29,7 +29,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ logs, onClearLogs })
         </div>
         
         <div className="mt-12">
-        <h3 className="text-xl font-bold text-white mb-6">System Terminal</h3>
+        <h3 className="text-xl font-bold text-white mb-6">Terminal del sistema</h3>
         <div className="h-80 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
             <Terminal logs={logs} onClear={onClearLogs} />
         </div>

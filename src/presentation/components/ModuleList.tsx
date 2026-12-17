@@ -12,9 +12,9 @@ export const ModuleList: React.FC<ModuleListProps> = ({ modules, onToggle }) => 
   return (
     <div className="md:pb-2">
       <h2 className="text-2xl font-bold text-white mb-6 flex items-center tracking-tight">
-        Installed Modules
+        Módulos instalados
         <span className="ml-4 text-xs font-normal text-tv-muted border border-tv-muted/30 px-2 py-0.5 rounded-full">
-          {modules.length} Available
+          {modules.length} disponibles
         </span>
       </h2>
       

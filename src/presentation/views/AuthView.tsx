@@ -26,7 +26,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                 : await registerUser(name, email, password);
             onLoginSuccess(session);
         } catch (err: any) {
-            setError(err.message || 'Authentication failed');
+            setError(err.message || 'Fallo de autenticación');
         } finally {
             setIsProcessing(false);
         }
@@ -41,7 +41,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                     <div className="flex items-center space-x-3">
                         <div className="w-3 h-3 rounded-full bg-tv-focus animate-pulse shadow-[0_0_10px_rgba(59,130,246,0.8)]"></div>
                         <span className="text-sm font-bold uppercase tracking-widest text-white/90">
-                            {isLogin ? 'System Login' : 'Registration'}
+                            {isLogin ? 'Acceso al sistema' : 'Registro'}
                         </span>
                     </div>
                 </div>
@@ -56,7 +56,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                                     type="text" 
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
-                                    placeholder="Operative Name"
+                                    placeholder="Nombre de operador"
                                     required={!isLogin}
                                     className="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 font-medium text-base"
                                 />
@@ -69,7 +69,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                                 type="email" 
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="Email Address"
+                                placeholder="Correo electrónico"
                                 required
                                 className="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 font-medium text-base"
                             />
@@ -81,7 +81,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                                 type="password" 
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Access Code"
+                                placeholder="Código de acceso"
                                 required
                                 className="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 font-medium text-base"
                             />
@@ -103,7 +103,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                             ) : (
                                 <>
                                     {isLogin ? <LogIn size={20} /> : <UserPlus size={20} />}
-                                    <span>{isLogin ? 'AUTHENTICATE' : 'INITIALIZE'}</span>
+                                    <span>{isLogin ? 'AUTENTICAR' : 'REGISTRAR'}</span>
                                 </>
                             )}
                         </button>
@@ -115,7 +115,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onLoginSuccess }) => {
                             onClick={() => { setIsLogin(!isLogin); setError(''); }}
                             className="text-sm text-gray-400 hover:text-white transition-colors"
                         >
-                            {isLogin ? "Request new access credentials" : "Return to authentication portal"}
+                            {isLogin ? "Solicitar nuevas credenciales de acceso" : "Volver al portal de autenticación"}
                         </button>
                     </div>
                 </div>

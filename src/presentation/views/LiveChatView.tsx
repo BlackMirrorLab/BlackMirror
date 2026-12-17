@@ -19,7 +19,7 @@ export const LiveChatView: React.FC<LiveChatViewProps> = ({
             <div className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-white/5">
                 <div className="flex items-center space-x-2">
                     <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                    <span className="text-xs font-bold uppercase tracking-widest text-white/70">Mirror Link</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-white/70">Enlace Espejo</span>
                 </div>
                 <span className="text-xs font-mono text-white/30">CH-001</span>
             </div>
@@ -31,7 +31,7 @@ export const LiveChatView: React.FC<LiveChatViewProps> = ({
                          <div className="w-24 h-24 rounded-full border-4 border-white/10 flex items-center justify-center mb-4">
                             <Mic size={32} />
                          </div>
-                         <p className="text-sm font-light tracking-widest uppercase">Awaiting Reflection</p>
+                         <p className="text-sm font-light tracking-widest uppercase">Esperando reflejo</p>
                      </div>
                  )}
                  {chatHistory.map((msg, idx) => (
@@ -56,14 +56,14 @@ export const LiveChatView: React.FC<LiveChatViewProps> = ({
                         value={promptInput}
                         onChange={(e) => setPromptInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && onSendPrompt()}
-                        placeholder="Ask the Mirror..."
+                        placeholder="Pregunta al Espejo..."
                         className="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 font-medium text-lg"
                         autoFocus
                     />
                     <button 
                         onClick={onSendPrompt}
                         disabled={isProcessing}
-                        aria-label="Send prompt"
+                        aria-label="Enviar mensaje"
                         className="p-3 bg-tv-focus hover:bg-blue-400 rounded-xl text-white transition-all hover:scale-105 shadow-[0_0_15px_rgba(59,130,246,0.4)]"
                     >
                         {isProcessing ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Send size={20} />}

@@ -10,13 +10,13 @@ interface NavBarProps {
 
 export const NavBar: React.FC<NavBarProps> = ({ currentView, setView, adultContentEnabled = false }) => {
   const navItems = [
-    { id: AppView.SEARCH, icon: Search, label: 'Search' },
-    { id: AppView.HOME, icon: Home, label: 'Home' },
+    { id: AppView.SEARCH, icon: Search, label: 'Buscar' },
+    { id: AppView.HOME, icon: Home, label: 'Inicio' },
     { id: AppView.MOVIES, icon: Clapperboard, label: 'Películas' },
     { id: AppView.SERIES, icon: Tv, label: 'Series' },
     { id: AppView.ANIME, icon: Swords, label: 'Anime' },
-    ...(adultContentEnabled ? [{ id: AppView.ADULT_ANIME, icon: ShieldAlert, label: 'Adult' }] : []),
-    { id: AppView.SETTINGS, icon: Settings, label: 'Settings' },
+    ...(adultContentEnabled ? [{ id: AppView.ADULT_ANIME, icon: ShieldAlert, label: 'Adulto' }] : []),
+    { id: AppView.SETTINGS, icon: Settings, label: 'Ajustes' },
   ];
 
   return (
