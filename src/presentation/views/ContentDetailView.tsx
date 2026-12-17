@@ -35,6 +35,15 @@ export const ContentDetailView: React.FC<ContentDetailViewProps> = ({ contentTyp
         }
     }, [detail, selectedChapter]);
 
+    // Escape vuelve al catálogo.
+    React.useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') onBack();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [onBack]);
+
     const handleChapterSelect = (chapter: Chapter, seasonNumber: number) => {
         const selected = { ...chapter, temporada_numero: seasonNumber };
         setSelectedChapter(selected);
@@ -60,10 +69,10 @@ export const ContentDetailView: React.FC<ContentDetailViewProps> = ({ contentTyp
         return (
             <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
                 <div className="text-red-500 text-5xl">⚠️</div>
-                <h2 className="text-2xl font-bold text-white">Error Loading Content</h2>
-                <p className="text-gray-400">{error || 'Unknown error occurred.'}</p>
+                <h2 className="text-2xl font-bold text-white">Error al cargar el contenido</h2>
+                <p className="text-gray-400">{error || 'Ocurrió un error inesperado.'}</p>
                 <button onClick={onBack} className="px-6 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors">
-                    Go Back
+                    Volver
                 </button>
             </div>
         );

@@ -18,6 +18,40 @@ const CONTENT_LABELS: Record<ContentType, string> = {
     adult_anime: 'Adult Anime',
 };
 
+const SkeletonCard: React.FC = () => (
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/5" aria-hidden="true">
+        <div className="aspect-[2/3] w-full animate-pulse bg-white/5" />
+        <div className="space-y-2 p-3">
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-white/5" />
+            <div className="h-3 w-1/3 animate-pulse rounded bg-white/5" />
+        </div>
+    </div>
+);
+
+const SKELETON_COUNT = 12;
+
+const GRID_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+
+const handleGridKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!GRID_KEYS.includes(event.key)) return;
+    const grid = event.currentTarget;
+    const cards = Array.from(grid.querySelectorAll<HTMLButtonElement>(':scope > button'));
+    const current = cards.indexOf(document.activeElement as HTMLButtonElement);
+    if (current === -1) return;
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const offsets: Record<string, number> = {
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowUp: -columns,
+        ArrowDown: columns,
+    };
+    const next = current + offsets[event.key];
+    if (next >= 0 && next < cards.length) {
+        cards[next].focus();
+        event.preventDefault();
+    }
+};
+
 export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, title, onContentSelect }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const sentinelRef = useRef<HTMLDivElement>(null);
@@ -97,9 +131,14 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
             )}
 
             {items.length === 0 && (isLoading || isSearching) ? (
-                <div className="flex h-48 flex-col items-center justify-center gap-3 rounded-2xl border border-white/5 bg-black/40 text-gray-400">
-                    <Loader2 className="h-7 w-7 animate-spin text-tv-focus" />
-                    <span className="text-sm">Buscando en el catálogo…</span>
+                <div
+                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+                    aria-busy="true"
+                    aria-label="Cargando catálogo"
+                >
+                    {Array.from({ length: SKELETON_COUNT }, (_, i) => (
+                        <SkeletonCard key={i} />
+                    ))}
                 </div>
             ) : items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-48 text-gray-500">
@@ -109,7 +148,10 @@ export const ContentGridView: React.FC<ContentGridViewProps> = ({ contentType, t
                     </p>
                 </div>
             ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+                <div
+                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+                    onKeyDown={handleGridKeyDown}
+                >
                     {items.map((item) => (
                         <ContentCard
                             key={item.slug}
