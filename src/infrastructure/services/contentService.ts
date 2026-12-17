@@ -1,5 +1,5 @@
 import { ContentPage, ContentType, ContentDetail } from '../../core/domain/models';
-import { getAuthToken } from './authService';
+import { getAuthToken, notifySessionExpired } from './authService';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 const PAGE_SIZE = 50;
@@ -28,6 +28,10 @@ export const contentService = {
         const response = await fetch(`${API_BASE_URL}/api/content/${type}?${query}`, {
             headers: authHeaders()
         });
+        if (response.status === 401) {
+            notifySessionExpired();
+            throw new Error('Tu sesión expiró. Inicia sesión de nuevo.');
+        }
         if (!response.ok) {
             const data = await response.json().catch(() => ({}));
             throw new Error(data.error || `Failed to fetch ${type} content`);
@@ -40,6 +44,10 @@ export const contentService = {
             `${API_BASE_URL}/api/content/${type}/${encodeURIComponent(slug)}`,
             { headers: authHeaders() }
         );
+        if (response.status === 401) {
+            notifySessionExpired();
+            throw new Error('Tu sesión expiró. Inicia sesión de nuevo.');
+        }
         if (!response.ok) {
             const data = await response.json().catch(() => ({}));
             throw new Error(data.error || `Failed to fetch detail for ${slug}`);

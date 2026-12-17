@@ -6,7 +6,7 @@ import { ErrorBoundary } from './presentation/components/ErrorBoundary';
 import { AppView, LogEntry, Module, ChatMessage, AuthSession, UserSettings, NavigationState } from './core/domain/models';
 import { checkConnection, generateStreamResponse } from './infrastructure/services/aiService';
 import { DEFAULT_MODULES } from './data/defaultModules';
-import { getCurrentUser, getStoredSession, logoutUser } from './infrastructure/services/authService';
+import { getCurrentUser, getStoredSession, logoutUser, SESSION_EXPIRED_EVENT } from './infrastructure/services/authService';
 
 import { HomeView } from './presentation/views/HomeView';
 
@@ -85,6 +85,13 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('bm_settings', JSON.stringify(settings));
   }, [settings]);
+
+  // Data services fire this on a 401 (expired/invalid token); return to login.
+  useEffect(() => {
+    const handleSessionExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
 
   const toggleAdultContent = () => {
     setSettings(prev => ({ ...prev, adultContentEnabled: !prev.adultContentEnabled }));

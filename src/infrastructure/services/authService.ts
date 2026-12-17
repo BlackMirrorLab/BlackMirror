@@ -76,3 +76,16 @@ export const logoutUser = async (): Promise<void> => {
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem('bm_user');
 };
+
+export const SESSION_EXPIRED_EVENT = 'bm:session-expired';
+
+/**
+ * Clears an invalid/expired session and signals the app shell to return to
+ * the login screen, so data services can react to 401 responses without
+ * knowing about React state.
+ */
+export const notifySessionExpired = (): void => {
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem('bm_user');
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+};
